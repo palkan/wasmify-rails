@@ -229,12 +229,18 @@ export class RackHandler {
       let res;
 
       if (this.async) {
-        const proc = vm.eval(`proc do\n${command}\nend`);
-        res = await proc.callAsync("call");
-        // const retVal = await vm.evalAsync(command);
-        // res = retVal.toJS();
+          const proc = vm.eval(`proc do\n${command}\nend`);
+          const result = await proc.callAsync("call");
+
+          res = typeof result?.toJS === "function"
+              ? result.toJS()
+              : result;
       } else {
-        res = vm.eval(command).toJS();
+          const result = vm.eval(command);
+
+          res = typeof result?.toJS === "function"
+              ? result.toJS()
+              : result;
       }
 
       if (!railsURL.includes("/assets/")) {
